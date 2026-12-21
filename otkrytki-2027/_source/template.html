@@ -284,6 +284,18 @@ const SHAPES={
   key(g){g.save();g.translate(200,200);g.rotate(-.45);g.translate(-200,-200);g.strokeStyle=col('teal');g.lineWidth=28;g.beginPath();g.arc(114,200,62,0,Math.PI*2);g.stroke();
     g.fillStyle=col('teal');rr(g,170,186,200,28,8);rr(g,300,210,24,54,6);rr(g,340,210,24,40,6);g.fillStyle=col('pink');circ(g,114,200,20);g.restore();
     g.fillStyle=col('yellow');star(g,320,90,30,8,4)},
+  calendar(g){g.fillStyle=col('orange');rr(g,104,50,20,52,8);rr(g,276,50,20,52,8);
+    g.strokeStyle=col('teal');g.lineWidth=10;g.beginPath();g.roundRect?g.roundRect(46,82,308,270,22):g.rect(46,82,308,270);g.stroke();
+    g.fillStyle=col('teal');rr(g,46,82,308,58,22);g.fillRect(46,118,308,22);
+    for(let r=0;r<4;r++)for(let c=0;c<7;c++){g.fillStyle=col(c>=5?'yellow':'teal');rr(g,72+c*38,162+r*44,30,30,6)}},
+  camper(g){g.fillStyle=col('pink');rr(g,84,104,150,14,6);
+    g.fillStyle=col('teal');rr(g,36,126,272,186,24);rr(g,290,188,84,124,22);
+    g.save();g.globalCompositeOperation='destination-out';rr(g,310,204,48,42,8);rr(g,246,186,38,100,6);g.restore();
+    g.fillStyle=col('yellow');rr(g,64,160,72,52,8);rr(g,154,160,72,52,8);
+    g.fillStyle=col('pink');g.fillRect(36,252,210,14);g.fillRect(284,252,90,14);
+    g.fillStyle=col('orange');circ(g,112,318,36);circ(g,306,318,36);
+    g.save();g.globalCompositeOperation='destination-out';circ(g,112,318,13);circ(g,306,318,13);g.restore();
+    g.fillStyle=col('white');g.fillRect(20,360,360,6)},
   text(g,o){
     const chars=[...o.value]; const fs=o.size||188; g.font=`800 ${fs}px "PP Neue Machina", "Arial Black", sans-serif`;
     g.textBaseline='middle'; let total=g.measureText(o.value).width;
