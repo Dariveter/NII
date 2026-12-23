@@ -16,6 +16,8 @@ v=hashlib.sha1((css+js).encode()).hexdigest()[:8]
 page=re.sub(r'<style>.*?</style>',lambda m:f'<link rel="stylesheet" href="../shared/style.css?v={v}">',t,flags=re.S)
 page=re.sub(r'<script>.*?</script>',lambda m:'<script>const D={{DATA}};</script>\n<script src="../shared/app.js?v='+v+'"></script>',page,flags=re.S)
 page=re.sub(r'\{\{(branch|star|stamp|lettering)\}\}',r'../shared/img/\1.webp',page).replace('{{LOGO}}',logo)
+pre=''.join(f'<link rel="preload" href="../shared/fonts/{f}-{k}.woff2" as="font" type="font/woff2" crossorigin>\n' for f in ('marck-script','oranienbaum','jost') for k in ('cyrillic','latin'))
+page=page.replace('<link rel="stylesheet"',pre+'<link rel="stylesheet"',1)
 page=page.replace('</title>','</title>\n<meta property="og:type" content="website">\n<meta property="og:image" content="'+URL+'shared/preview.jpg">\n<meta name="twitter:card" content="summary_large_image">')
 slugs=[c[0] for c in CARDS]; assert len(set(slugs))==len(slugs)
 for slug,name,to,where,letter,(n,idle,prog,done),w in CARDS:
