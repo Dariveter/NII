@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0A3320">
+<title>{{TITLE}}</title>
+<meta property="og:title" content="{{TITLE}}">
+<meta property="og:description" content="Новогодняя открытка. Внутри письмо, ёлка и одна важная кнопка.">
+<style>
+{{FONTS}}
+:root{--red:#B4261C;--red-d:#7E1512;--cream:#F5E9CF;--ink:#26326F;--night:#12294A;--gold:#D9A441;--pine:#0A3320;
+ --print:"Jost",Arial,sans-serif;--hand:"Marck Script",cursive;--book:"Oranienbaum",Georgia,serif;--W:500px;--H:680px;--EW:560px;--EH:380px}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--pine);font-family:var(--print);color:var(--ink);touch-action:none;overscroll-behavior:none;user-select:none;-webkit-user-select:none}
+img{display:block;-webkit-user-drag:none;pointer-events:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,[tabindex]:focus-visible{outline:3px solid #FFE08A;outline-offset:4px}
+#bg,#dim,canvas.full{position:fixed;inset:0;width:100%;height:100%}
+#bg{background:url({{bg_desktop}}) center/cover}
+@media (max-aspect-ratio:1/1){#bg{background-image:url({{bg_tablet}})}}
+@media (max-aspect-ratio:3/4){#bg{background-image:url({{bg_phone}})}}
+#dim{background:#020d0b;opacity:0;transition:opacity 2.5s}
+.lit #dim{opacity:.55}
+canvas.full{pointer-events:none}#fx{z-index:50}
+#table{position:fixed;inset:0;display:grid;place-items:center}
+#table>*{grid-area:1/1}
+.v #table{top:36px}
+.paper::after{content:"";position:absolute;inset:0;pointer-events:none;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='3'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .22 0 0 0 0 .1 0 0 0 .55 -.18'/%3E%3C/filter%3E%3Crect width='240' height='240' filter='url(%23n)'/%3E%3C/svg%3E");opacity:.38;mix-blend-mode:multiply}
+
+/* Конверт */
+.env{width:var(--EW);height:var(--EH);position:relative}
+#envFront{z-index:5;background:#E9E1CC;container-type:size;filter:drop-shadow(0 18px 30px rgba(0,0,0,.45));text-align:left;border-radius:3px;display:block;transition:translate .35s,rotate .35s;rotate:-2deg}
+#envFront:hover{translate:0 -6px;rotate:-1deg}
+.pic{position:absolute;left:4cqw;top:6cqh;width:35cqw;height:62cqh}
+.pic .st{position:absolute;width:25cqw;left:5cqw;top:16cqh}
+.pic .br{position:absolute;width:33cqw;left:-1cqw;top:-2cqh}
+.pic p{position:absolute;left:0;right:0;bottom:-9cqh;text-align:center;font:400 3.9cqw/1.05 var(--book);color:var(--red);white-space:nowrap}
+.stamp{position:absolute;right:4.5cqw;top:7cqh;width:17.5cqw;padding:1.7cqw 1.5cqw 1.3cqw;background:#FBF6E8;outline:.8cqw dotted #E9E1CC;outline-offset:-.4cqw}
+.stamp img{width:100%;height:15cqw;object-fit:cover;object-position:30% 45%}
+.stamp span{display:flex;justify-content:space-between;font:600 1.65cqw/1 var(--print);color:var(--red-d);padding-top:.8cqw;white-space:nowrap}
+.mark{position:absolute;right:16cqw;top:16cqh;width:20cqw;opacity:.72;rotate:-14deg}
+.addr{position:absolute;left:41cqw;right:5cqw;bottom:8cqh}
+.row{display:flex;gap:2cqw;align-items:baseline;border-bottom:1px solid #8d8468;padding-top:1.6cqh;min-height:11cqh}
+.row i{font:italic 400 2.9cqw/1 var(--print);color:#7b7156;flex:none}
+.row b{font:400 4.9cqw/1.12 var(--hand);color:var(--ink);white-space:pre-line}
+.index{position:absolute;left:5cqw;bottom:7cqh;width:25cqw}
+.envB{background:#D6CCB1;z-index:1;visibility:hidden;border-radius:3px;box-shadow:0 18px 34px rgba(0,0,0,.45)}
+.envP{z-index:3;visibility:hidden;pointer-events:none}.envP svg,.flap svg{width:100%;height:100%;display:block;overflow:visible}
+.flap{z-index:4;visibility:hidden;transform-origin:50% 0;height:calc(var(--EH)*.62);align-self:center;margin-bottom:calc(var(--EH)*.38);pointer-events:none}
+
+/* Открытка */
+#card{z-index:2;visibility:hidden;width:calc(var(--W)*2);height:var(--H);position:relative;perspective:2600px;transform-style:flat}
+.v #card{width:var(--W);height:calc(var(--H)*2)}
+.page{position:absolute;width:var(--W);height:var(--H);overflow:hidden;container-type:size}
+.right{right:0;bottom:0}
+.slotL{left:0;top:0;display:none}.open .slotL{display:block}
+#cover{position:absolute;right:0;bottom:0;width:var(--W);height:var(--H);transform-style:preserve-3d;transform-origin:0 50%;z-index:2}
+.v #cover{transform-origin:50% 0}
+.open #cover{display:none}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.back{transform:rotateY(180deg)}.v .back{transform:rotateX(180deg)}
+.face .page{position:absolute;inset:0}
+.front{container-type:size;background:var(--cream);overflow:hidden;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.art{position:absolute;inset:3.2cqmin;overflow:hidden;background:var(--red)}
+.art>svg.bgart{position:absolute;inset:0;width:100%;height:100%}
+.dots::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,rgba(60,0,0,.5) .6px,transparent 1px) 0 0/3px 3px;opacity:.3;pointer-events:none}
+#clock{position:absolute;left:50%;top:46%;width:min(74cqw,54cqh);filter:drop-shadow(0 7px 9px rgba(50,0,0,.45));translate:-50% -50%;cursor:grab;touch-action:none;border-radius:50%}
+#clock:active{cursor:grabbing}#clock svg{width:100%;display:block;overflow:visible}
+.cbranch{position:absolute;width:min(98cqw,84cqh);left:-14cqw;top:-7cqh}
+.cbranch2{position:absolute;width:min(80cqw,64cqh);right:-20cqw;top:-8cqh;scale:-1 1}
+.lett{position:absolute;left:50%;translate:-50% 0;bottom:5cqh;width:min(86cqw,92cqh);filter:drop-shadow(0 2px 0 rgba(80,5,5,.55))}
+#shade{position:absolute;inset:0;pointer-events:none}
+.right .shade,.tree .shade{position:absolute;inset:0;pointer-events:none}
+.right .shade{background:linear-gradient(90deg,rgba(70,40,10,.32),transparent 9%)}
+.tree .shade{background:linear-gradient(270deg,rgba(0,10,40,.38),transparent 7%);z-index:4}
+.v .right .shade{background:linear-gradient(180deg,rgba(70,40,10,.3),transparent 9%)}
+.v .tree .shade{background:linear-gradient(0deg,rgba(0,10,40,.3),transparent 6%)}
+.sh{box-shadow:0 26px 50px rgba(0,0,0,.45)}
+
+/* Ёлка */
+.tree{background:linear-gradient(#0D2142,#1C4672 62%,#4B7FA0)}
+.tree .land{position:absolute;left:0;bottom:0;width:100%;height:38%}
+.tree canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.tbr{position:absolute}
+.toy{position:absolute;left:0;top:0;transform-origin:50% 0;cursor:grab;touch-action:none;will-change:transform;filter:drop-shadow(3px 7px 5px rgba(0,8,30,.38))}
+.toy:active{cursor:grabbing}.toy img{width:100%;height:100%}
+.toy span{position:absolute;inset:0;display:block}
+.robot img{position:absolute;inset:0;object-fit:contain;opacity:0}.robot img.on{opacity:1}
+#slip{position:absolute;z-index:5;left:50%;bottom:3.4cqh;translate:-50% 0;width:88cqw;min-height:13.5cqh;background:#FBF3DC;color:var(--ink);display:grid;place-items:center;text-align:center;padding:1.5cqh 5cqw;box-shadow:0 5px 14px rgba(0,10,30,.35);rotate:-1deg;
+ clip-path:polygon(0 0,100% 0,98.4% 12.5%,100% 25%,98.4% 37.5%,100% 50%,98.4% 62.5%,100% 75%,98.4% 87.5%,100% 100%,0 100%,1.6% 87.5%,0 75%,1.6% 62.5%,0 50%,1.6% 37.5%,0 25%,1.6% 12.5%)}
+#slip p{font:400 clamp(16px,max(3.1cqh,4.1cqw),25px)/1.12 var(--hand);text-wrap:balance}
+#slip.ask p{font:500 clamp(14px,max(2.2cqh,3cqw),19px)/1.25 var(--print)}
+
+/* Письмо */
+.right{background:#F6EBD3}
+.letter{position:absolute;inset:7cqh 8cqw 5cqh;display:flex;flex-direction:column}
+.v .letter{inset:5cqh 6cqw 3.5cqh}
+#txt{flex:1;min-height:0;font:400 28px/1.28 var(--hand);color:var(--ink);overflow:hidden}
+#txt h1{font:400 1.42em/1.05 var(--hand);color:var(--red);margin-bottom:.42em;white-space:nowrap}
+#txt p+p{margin-top:.5em}
+#txt w{opacity:0;transition:opacity .4s}#txt.on w{opacity:1}
+#go{align-self:center;width:min(100%,23em);font:600 clamp(16px,max(2.5cqh,3.3cqw),21px)/1.2 var(--print);color:#FFF6DF;background:var(--red);border-radius:999px;padding:.8em 1.2em;box-shadow:inset 0 2px 0 rgba(255,220,190,.45),0 6px 0 var(--red-d),0 11px 16px rgba(60,10,0,.35);transition:transform .12s,box-shadow .12s,background .5s;margin:1.6cqh 0 8px;font-variant-numeric:tabular-nums;position:relative;overflow:hidden}
+#go.ok{box-shadow:inset 0 2px 0 rgba(210,255,225,.35),0 6px 0 #07452C,0 11px 16px rgba(0,40,20,.35)}
+#go i{position:absolute;inset:0;background:#0C6B45;transform-origin:0 50%;scale:0 1;transition:scale .25s linear}
+#go b{position:relative;font-weight:600}
+#go:active,#go.down{transform:translateY(5px);box-shadow:inset 0 2px 0 rgba(255,220,190,.2),0 1px 0 var(--red-d),0 3px 6px rgba(60,10,0,.35)}
+.foot{display:flex;justify-content:space-between;align-items:center;margin-top:2.6cqh;font:400 clamp(11px,1.7cqh,13px)/1.25 var(--print);color:#6d5f43}
+.v .foot{margin-top:1.4cqh}
+.foot svg{width:clamp(104px,26cqw,150px);height:auto;display:block}
+
+/* Интерфейс */
+#hint{position:fixed;left:0;right:0;bottom:max(3.2vh,env(safe-area-inset-bottom));text-align:center;font:500 18px/1.3 var(--print);color:#FBEFCF;z-index:40;pointer-events:none;transition:opacity .4s;padding:0 20px;text-shadow:0 1px 6px rgba(0,20,10,.8)}
+#hint.off{opacity:0}
+#ui{position:fixed;right:max(10px,env(safe-area-inset-right));top:max(8px,env(safe-area-inset-top));z-index:60;display:flex;gap:4px;opacity:0;transition:opacity .5s;pointer-events:none}
+.started #ui{opacity:.85;pointer-events:auto}
+#ui button{width:44px;height:44px;display:grid;place-items:center;color:#FBEFCF}
+#ui svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#ui .muted .w{display:none}#ui button:not(.muted) .x{display:none}
+@media (max-width:600px){#hint{font-size:16px}}
+@media (max-height:519px) and (min-aspect-ratio:1/1){#ui{flex-direction:column}#hint{right:auto;width:26vw;bottom:auto;top:50%;translate:0 -50%}}
+</style>
+</head>
+<body>
+<div id="bg"></div><div id="dim"></div><canvas id="snow" class="full"></canvas>
+
+<main id="table">
+  <button id="envFront" class="env paper" aria-label="Распечатать письмо">
+    <span class="pic"><img class="br" src="{{branch}}" alt=""><img class="st" src="{{star}}" alt=""><p>С Новым 2027 годом!</p></span>
+    <span class="stamp"><img src="{{stamp}}" alt=""><span><em style="font-style:normal">Почта НИИ</em><em style="font-style:normal">2027</em></span></span>
+    <svg class="mark" viewBox="0 0 200 110" fill="none" stroke="#2b2b3a" stroke-width="2.6"><circle cx="56" cy="55" r="46"/><circle cx="56" cy="55" r="30"/><path d="M104 28q12-8 24 0t24 0 24 0 22 0M106 46q12-8 24 0t24 0 24 0 20 0M106 64q12-8 24 0t24 0 24 0 20 0M104 82q12-8 24 0t24 0 24 0 22 0"/><text x="56" y="60" text-anchor="middle" font-family="Jost" font-weight="600" font-size="15" fill="#2b2b3a" stroke="none">31.12.26</text></svg>
+    <svg class="index" id="index" viewBox="0 0 236 62"></svg>
+    <span class="addr">
+      <span class="row"><i>Куда</i><b id="where"></b></span>
+      <span class="row"><i>Кому</i><b id="to"></b></span>
+      <span class="row"><i>Откуда</i><b>НИИ Нейросетей</b></span>
+    </span>
+  </button>
+  <div class="env envB paper part"></div>
+  <div class="env envP part"><svg viewBox="0 0 560 380" preserveAspectRatio="none"><path d="M0 0L292 214 560 0V380H0Z" fill="#E3DAC2"/><path d="M0 380L262 178Q280 166 298 178L560 380Z" fill="#EBE3CE" stroke="#c8bd9e" stroke-width="1.5"/></svg></div>
+  <div class="env flap part"><svg viewBox="0 0 560 236" preserveAspectRatio="none"><path d="M0 0H560L302 220Q280 236 258 220Z" fill="#EFE8D5" stroke="#c4b894" stroke-width="1.5"/></svg></div>
+
+  <section id="card">
+    <div class="page slotL sh"></div>
+    <div class="page right paper sh"><div class="letter">
+      <div id="txt"></div>
+      <button id="go"><i></i><b></b></button>
+      <div class="foot">{{LOGO}}<span>Отпечатано к 2027 году.<br>Тираж 1 экземпляр.</span></div>
+    </div><div class="shade"></div></div>
+    <div id="cover">
+      <div class="face back"><div class="page tree" id="tree">
+        <svg class="land" viewBox="0 0 600 300" preserveAspectRatio="xMidYMax slice">
+          <path d="M0 120Q120 60 260 110T600 80V300H0Z" fill="#6E9DB8"/>
+          <g fill="#16385A"><path id="fir" d="M40 150l22-62 22 62zM44 130l18-54 18 54zM50 106l12-40 12 40z"/><use href="#fir" x="46" y="12"/><use href="#fir" x="470" y="-16"/><use href="#fir" x="500" y="2"/><use href="#fir" x="430" y="-4"/></g>
+          <path d="M0 165Q160 110 330 160T600 140V300H0Z" fill="#B9D3DF"/>
+          <g><path d="M236 172v-34h58v34z" fill="#5A2A22"/><path d="M226 142l39-32 39 32-8 4H234z" fill="#F4F7F5"/><path d="M250 150h11v12h-11zM271 150h11v12h-11z" fill="#FFC95A"/>
+          <path d="M330 178v-28h48v28z" fill="#6B3426"/><path d="M322 154l32-27 32 27-7 4h-50z" fill="#F4F7F5"/><path d="M348 158h12v11h-12z" fill="#FFC95A"/></g>
+          <path d="M0 205Q180 165 360 200T600 190V300H0Z" fill="#EEF4F2"/>
+        </svg>
+        <canvas id="tsnow"></canvas>
+        <img class="tbr" id="b2" src="{{branch}}" alt=""><img class="tbr" id="b1" src="{{branch}}" alt="">
+        <canvas id="wire"></canvas>
+        <div id="toys"></div>
+        <div id="slip" class="ask" aria-live="polite"><p></p></div>
+        <div class="shade"></div>
+      </div></div>
+      <div class="face front paper sh"><div class="art dots">
+        <svg class="bgart" viewBox="0 0 500 680" preserveAspectRatio="xMidYMid slice"><defs><radialGradient id="g" cx=".5" cy=".44" r=".75"><stop offset="0" stop-color="#E2532F"/><stop offset=".45" stop-color="#C2301F"/><stop offset="1" stop-color="#8E1713"/></radialGradient></defs><rect width="500" height="680" fill="url(#g)"/><g id="rays" fill="#FFB35C" opacity=".13"></g><g id="flakes" stroke="#FCE9C8" stroke-width="2" stroke-linecap="round" fill="none" opacity=".85"></g>
+        <path d="M0 560Q130 505 270 552T500 530V680H0Z" fill="#8A1713"/><g fill="#6F0F0F"><path id="f2" d="M30 590l26-74 26 74zM36 562l20-60 20 60zM43 532l13-42 13 42z"/><use href="#f2" x="50" y="16"/><use href="#f2" x="360" y="-6"/><use href="#f2" x="398" y="10"/><use href="#f2" x="322" y="12"/></g><path d="M0 604Q170 560 330 596T500 588V680H0Z" fill="#5E0C0D"/></svg>
+        <img class="cbranch2" src="{{branch}}" alt=""><img class="cbranch" src="{{branch}}" alt="">
+        <div id="clock" role="slider" tabindex="0" aria-label="Стрелка часов: переведите на двенадцать, чтобы открыть открытку" aria-valuemin="0" aria-valuemax="60" aria-valuenow="55"><svg viewBox="-110 -110 220 220">
+          <circle r="107" fill="#7A1210"/><circle r="104" fill="#D9A441"/><circle r="97" fill="#8D5A17"/><circle r="94" fill="#F8EBCB"/><circle r="66" fill="none" stroke="#D9A441" stroke-width="1.4"/>
+          <g id="ticks" stroke="#3b1c12"></g><g id="nums" fill="#3b1c12" font-family="Oranienbaum" font-size="25" text-anchor="middle"></g>
+          <g id="hh"><path d="M-3.6 12L-5-34 0-55 5-34 3.6 12Z" fill="#2c1711"/></g>
+          <g id="mh"><path d="M-2.8 18L-4.2-58 0-84 4.2-58 2.8 18Z" fill="#B4261C"/><circle cy="-68" r="13" fill="#B4261C" opacity=".0"/></g>
+          <circle r="7.5" fill="#D9A441" stroke="#7a4b10" stroke-width="1.5"/></svg></div>
+        <img class="lett" src="{{lettering}}" alt="С Новым годом!">
+      </div></div>
+    </div>
+  </section>
+</main>
+
+<canvas id="fx" class="full"></canvas>
+<p id="hint">Нажмите на конверт</p>
+<div id="ui"><button id="snd" aria-label="Звук"><svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z"/><path class="w" d="M15.500 9a4 4 0 010 6M18 6.500a7.500 7.500 0 010 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="again" aria-label="Открыть сначала"><svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 107-7H7M10 1.800L6.800 5 10 8.200"/></svg></button></div>
+
+<script>
+const D={{DATA}}, IMG={{IMAGES}};
+{{SCRIPT}}
+</script>
+</body></html>
